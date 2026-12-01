@@ -320,11 +320,22 @@
                 aria-label="Choose chart preview"
               ></select>
             </div>
-            <div class="chart-wrap"><canvas id="previewChart"></canvas></div>
-            <p class="chart-caption" id="chartCaption">
-              Select a recommendation to explore its visualisation.
-            </p>
-          </div>
+           <div class="chart-wrap">
+  <canvas id="previewChart"></canvas>
+</div>
+
+<p class="chart-caption" id="chartCaption">
+  Select a recommendation to explore its visualisation.
+</p>
+
+<div class="assessment-actions">
+  <button class="button button-primary" id="startAssessmentBtn">
+    Check my understanding
+  </button>
+  <span class="field-hint">
+    Answer a few questions about the chart you're viewing.
+  </span>
+</div>
           <div class="panel behaviour-panel" id="activity">
             <div class="panel-heading">
               <div>
@@ -360,6 +371,33 @@
             </button>
           </div>
         </section>
+        <section class="panel assessment-panel" id="assessmentPanel" hidden>
+  <div class="panel-heading">
+    <div>
+      <div class="eyebrow">LEARNING ASSESSMENT</div>
+      <h3>Test your understanding</h3>
+    </div>
+    <span class="live-tag">Knowledge check</span>
+  </div>
+
+  <p class="panel-intro" id="assessmentIntro">
+    Answer these questions based on the visualisation you selected.
+  </p>
+
+  <form id="assessmentForm">
+    <div id="assessmentQuestions"></div>
+
+    <button
+      type="submit"
+      class="button button-primary"
+      id="submitAssessmentBtn"
+    >
+      Submit answers
+    </button>
+  </form>
+
+  <div id="assessmentResult" hidden></div>
+</section>
         <footer>
           AdaptiveChart <span>·</span> Academic prototype for adaptive data
           visualisation
