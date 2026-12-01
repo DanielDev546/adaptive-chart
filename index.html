@@ -1,0 +1,372 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="description" content="Adaptive chart recommendation system" />
+    <title>AdaptiveChart — Personalised data visualisation</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="css/style.css" />
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  </head>
+  <body>
+    <div class="app-shell">
+      <aside class="sidebar">
+        <a class="brand" href="#"
+          ><span class="brand-mark">A</span
+          ><span>Adaptive<span class="brand-light">Chart</span></span></a
+        >
+        <div class="side-label">WORKSPACE</div>
+        <nav>
+          <a class="nav-item active" href="#overview"
+            ><span>◫</span> Overview</a
+          >
+          <a class="nav-item" href="#recommendations"
+            ><span>✳</span> Recommendations</a
+          >
+          <a class="nav-item" href="#dataset"><span>▤</span> Dataset</a>
+          <a class="nav-item" href="#activity"
+            ><span>◷</span> Behaviour & activity</a
+          >
+        </nav>
+        <div class="sidebar-bottom">
+          <div class="engine-status">
+            <span class="status-dot"></span>
+            <div>
+              <strong>Recommendation engine</strong
+              ><small>Running locally</small>
+            </div>
+          </div>
+          <div class="profile-mini">
+            <div class="avatar" id="avatarInitial">U</div>
+            <div>
+              <strong id="sideName">Your profile</strong
+              ><small id="sideLevel">Beginner learner</small>
+            </div>
+          </div>
+        </div>
+      </aside>
+
+      <main class="main">
+        <header class="topbar">
+          <div>
+            <div class="eyebrow">PERSONALISED DATA LEARNING</div>
+            <h1 id="greeting">Good day. Let's explore your data.</h1>
+          </div>
+          <button class="button button-quiet" id="resetBtn">Reset demo</button>
+        </header>
+
+        <section class="hero" id="overview">
+          <div class="hero-copy">
+            <span class="pill pill-green">ADAPTIVE RECOMMENDATION SYSTEM</span>
+            <h2>Make data easier<br />to <span>understand.</span></h2>
+            <p>
+              Recommendations adapt to your learning profile, the structure of
+              your dataset, and how you interact with visualisations.
+            </p>
+            <button class="button button-light" id="profileJump">
+              Update learning profile <span>↗</span>
+            </button>
+          </div>
+          <div class="hero-art" aria-hidden="true">
+            <div class="art-card art-card-back">
+              <span class="art-line"></span><span class="art-line short"></span>
+              <div class="art-bars"><i></i><i></i><i></i><i></i><i></i></div>
+            </div>
+            <div class="art-card art-card-front">
+              <div class="art-top"><b>Visual insight</b><span>•••</span></div>
+              <div class="donut"></div>
+              <div class="art-legend"><i></i> Categories <i></i> Trends</div>
+            </div>
+            <div class="art-spark">✳</div>
+          </div>
+        </section>
+
+        <section class="stats-grid">
+          <article class="stat-card">
+            <div class="stat-label">DATA RECORDS</div>
+            <div class="stat-value" id="recordCount">—</div>
+            <div class="stat-foot">Rows currently analysed</div>
+          </article>
+          <article class="stat-card">
+            <div class="stat-label">CHARTS EVALUATED</div>
+            <div class="stat-value" id="chartCount">5</div>
+            <div class="stat-foot">Visualisation types considered</div>
+          </article>
+          <article class="stat-card">
+            <div class="stat-label">INTERACTIONS</div>
+            <div class="stat-value" id="interactionCount">0</div>
+            <div class="stat-foot">Recorded in this browser</div>
+          </article>
+          <article class="stat-card">
+            <div class="stat-label">TOP MATCH</div>
+            <div class="stat-value stat-match" id="topMatch">—</div>
+            <div class="stat-foot">Current best-fit visualisation</div>
+          </article>
+        </section>
+
+        <section class="content-grid">
+          <div class="panel profile-panel" id="profile">
+            <div class="panel-heading">
+              <div>
+                <div class="eyebrow">PERSONALISATION</div>
+                <h3>Your learning profile</h3>
+              </div>
+              <span class="panel-icon">◎</span>
+            </div>
+            <form id="profileForm" class="profile-form">
+              <div class="form-section-label">ABOUT YOUR LEARNING</div>
+              <label
+                >Your name<input
+                  id="userName"
+                  name="name"
+                  placeholder="e.g. Alex"
+                  maxlength="40"
+              /></label>
+              <div class="form-row">
+                <label
+                  >Education level<select id="education">
+                    <option value="secondary">Secondary school</option>
+                    <option value="undergraduate" selected>
+                      Undergraduate
+                    </option>
+                    <option value="postgraduate">Postgraduate</option>
+                    <option value="professional">
+                      Professional / self-taught
+                    </option>
+                  </select></label
+                >
+                <label
+                  >Field of study<select id="field">
+                    <option value="computer-science">
+                      Computer science / IT
+                    </option>
+                    <option value="business">Business / finance</option>
+                    <option value="science">Science / engineering</option>
+                    <option value="social-science">Social sciences</option>
+                    <option value="other">Other</option>
+                  </select></label
+                >
+              </div>
+              <label
+                >What are you trying to learn?<input
+                  id="learningGoal"
+                  placeholder="e.g. Understand bank transaction patterns"
+              /></label>
+              <div class="form-section-label">YOUR EXPERIENCE</div>
+              <div class="form-row">
+                <label
+                  >Data visualisation experience<select id="level">
+                    <option value="beginner">New to charts</option>
+                    <option value="intermediate">I know basic charts</option>
+                    <option value="advanced">
+                      Comfortable with complex charts
+                    </option>
+                  </select></label
+                >
+                <label
+                  >Preferred explanation<select id="learningMode">
+                    <option value="visual">Visual examples</option>
+                    <option value="written">Written explanations</option>
+                    <option value="practical">
+                      Practical, step-by-step examples
+                    </option>
+                    <option value="mixed">A combination</option>
+                  </select></label
+                >
+              </div>
+              <label
+                >How confident are you interpreting charts?
+                <span class="range-value" id="confidenceValue">3 / 5</span
+                ><input type="range" id="confidence" min="1" max="5" value="3"
+              /></label>
+              <div class="form-section-label">LEARNING CHALLENGES</div>
+              <label
+                >What do you find difficult?
+                <span class="field-hint">Select all that apply</span></label
+              >
+              <div class="challenge-grid">
+                <label class="check-option"
+                  ><input type="checkbox" name="challenge" value="comparison" />
+                  Comparing values</label
+                >
+                <label class="check-option"
+                  ><input type="checkbox" name="challenge" value="trends" />
+                  Identifying trends</label
+                >
+                <label class="check-option"
+                  ><input
+                    type="checkbox"
+                    name="challenge"
+                    value="proportions"
+                  />
+                  Understanding percentages</label
+                >
+                <label class="check-option"
+                  ><input
+                    type="checkbox"
+                    name="challenge"
+                    value="relationships"
+                  />
+                  Seeing relationships</label
+                >
+                <label class="check-option"
+                  ><input type="checkbox" name="challenge" value="complexity" />
+                  Interpreting complex charts</label
+                >
+                <label class="check-option"
+                  ><input type="checkbox" name="challenge" value="none" /> None
+                  in particular</label
+                >
+              </div>
+              <label
+                >What type of visualisation helps you most?<select
+                  id="preference"
+                >
+                  <option value="simple">Simple, easy-to-read charts</option>
+                  <option value="comparison">Charts that compare values</option>
+                  <option value="trend">
+                    Charts showing changes over time
+                  </option>
+                  <option value="distribution">
+                    Charts showing proportions
+                  </option>
+                  <option value="relationship">
+                    Charts showing relationships
+                  </option>
+                </select></label
+              >
+              <button class="button button-primary full" type="submit">
+                Save my learning profile & update recommendations
+              </button>
+            </form>
+            <div class="profile-note">
+              <span>✳</span>
+              <p>
+                Your answers directly influence chart suitability scores. You
+                can update this profile as your learning needs change.
+              </p>
+            </div>
+          </div>
+          <div class="panel recommendation-panel" id="recommendations">
+            <div class="panel-heading">
+              <div>
+                <div class="eyebrow">YOUR RESULTS</div>
+                <h3>Recommended visualisations</h3>
+              </div>
+              <span class="live-tag"><i></i> Updated dynamically</span>
+            </div>
+            <p class="panel-intro">
+              The engine ranks chart types using your profile, dataset
+              characteristics and recorded behaviour.
+            </p>
+            <div id="recommendationList" class="recommendation-list"></div>
+          </div>
+        </section>
+
+        <section class="panel dataset-panel" id="dataset">
+          <div class="panel-heading">
+            <div>
+              <div class="eyebrow">DATA INPUT</div>
+              <h3>Explore your dataset</h3>
+            </div>
+            <label class="button button-outline upload-button"
+              >↑ Upload CSV<input
+                type="file"
+                id="csvUpload"
+                accept=".csv,text/csv"
+                hidden
+            /></label>
+          </div>
+          <div class="dataset-toolbar">
+            <div>
+              <strong id="datasetName"
+                >Bank transactions — sample dataset</strong
+              ><small id="datasetMeta"
+                >Sample financial records · Automatically analysed</small
+              >
+            </div>
+            <button class="text-button" id="restoreSample">
+              Restore sample data
+            </button>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead id="tableHead"></thead>
+              <tbody id="tableBody"></tbody>
+            </table>
+          </div>
+          <div class="dataset-foot">
+            <span id="datasetSummary">Analysing dataset…</span
+            ><span>CSV files are processed in your browser.</span>
+          </div>
+        </section>
+
+        <section class="bottom-grid">
+          <div class="panel chart-panel">
+            <div class="panel-heading">
+              <div>
+                <div class="eyebrow">VISUAL PREVIEW</div>
+                <h3 id="previewTitle">Recommended chart preview</h3>
+              </div>
+              <select
+                id="chartSelector"
+                class="compact-select"
+                aria-label="Choose chart preview"
+              ></select>
+            </div>
+            <div class="chart-wrap"><canvas id="previewChart"></canvas></div>
+            <p class="chart-caption" id="chartCaption">
+              Select a recommendation to explore its visualisation.
+            </p>
+          </div>
+          <div class="panel behaviour-panel" id="activity">
+            <div class="panel-heading">
+              <div>
+                <div class="eyebrow">ADAPTIVE LEARNING</div>
+                <h3>Behaviour & activity</h3>
+              </div>
+              <span class="panel-icon">↗</span>
+            </div>
+            <p class="panel-intro">
+              Your actions help the system understand which visualisations work
+              best for you.
+            </p>
+            <div class="behaviour-metrics">
+              <div>
+                <strong id="viewsMetric">0</strong><small>Chart views</small>
+              </div>
+              <div>
+                <strong id="ratingsMetric">0</strong
+                ><small>Ratings given</small>
+              </div>
+              <div>
+                <strong id="positiveMetric">—</strong
+                ><small>Positive feedback</small>
+              </div>
+            </div>
+            <div class="activity-list" id="activityList">
+              <div class="empty-state">
+                Your chart interactions will appear here.
+              </div>
+            </div>
+            <button class="text-button" id="simulateBtn">
+              ＋ Add simulated interaction
+            </button>
+          </div>
+        </section>
+        <footer>
+          AdaptiveChart <span>·</span> Academic prototype for adaptive data
+          visualisation
+        </footer>
+      </main>
+    </div>
+    <div class="toast" id="toast" role="status"></div>
+    <script type="module" src="js/app.js"></script>
+  </body>
+</html>
