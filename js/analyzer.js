@@ -164,26 +164,46 @@ export function analyseDataset(rows = []) {
     (c) => columnInfo[c].type === "identifier",
   );
 
+  // Detect common student-performance datasets.
+  const studentFields = [
+    "student_id",
+    "study_hours_per_week",
+    "attendance_percentage",
+    "final_score",
+    "performance",
+  ];
+
+  const normalizedColumns = columns.map((c) => norm(c).replace(/\s+/g, "_"));
+  const isStudentDataset =
+    studentFields.filter((field) => normalizedColumns.includes(field)).length >=
+    3;
+
+  const findColumn = (...names) =>
+    columns.find((column) =>
+      names.includes(norm(column).replace(/\s+/g, "_")),
+    ) || null;
+
   const date =
     dates.find((c) => /date|time|timestamp/i.test(c)) || dates[0] || null;
 
-  const amount =
-    numeric.find((c) =>
-      /amount|value|sales|revenue|price|cost|total|profit|balance/i.test(c),
-    ) ||
-    numeric[0] ||
-    null;
+  const amount = isStudentDataset
+    ? findColumn("final_score", "midterm_score")
+    : numeric.find((c) =>
+        /amount|value|sales|revenue|price|cost|total|profit|balance/i.test(c),
+      ) ||
+      numeric[0] ||
+      null;
 
-  const category =
-    categorical.find((c) =>
-      /category|type|group|department|region|product|method|segment|branch/i.test(
-        c,
-      ),
-    ) ||
-    categorical[0] ||
-    null;
+  const category = isStudentDataset
+    ? findColumn("performance", "gender", "parental_education")
+    : categorical.find((c) =>
+        /category|type|group|department|region|product|method|segment|branch/i.test(
+          c,
+        ),
+      ) ||
+      categorical[0] ||
+      null;
 
-  // Use a consistent vocabulary shared with recommender.js.
   let kind = "other";
 
   if (date && amount) {
@@ -211,6 +231,7 @@ export function analyseDataset(rows = []) {
     amount,
     category,
     kind,
+    isStudentDataset,
     missingValues,
     summary:
       `${rows.length} records · ${columns.length} fields · ` +

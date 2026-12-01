@@ -246,12 +246,116 @@ export function recommend(profile = {}, analysis, events = []) {
 // Generates safe chart data from actual records.
 
 export function chartData(rows, analysis, key) {
-  const measure = analysis.amount || analysis.numeric[0];
+  // Specialised chart mappings for the student-performance dataset.
+  if (analysis.isStudentDataset) {
+    const findColumn = (...names) =>
+      analysis.columns.find((column) =>
+        names.includes(column.toLowerCase().replace(/\s+/g, "_")),
+      ) || null;
+
+    const studyHours = findColumn("study_hours_per_week");
+    const finalScore = findColumn("final_score", "midterm_score");
+    const performance = findColumn("performance");
+
+    // Scatter: study hours against final score.
+    if (key === "scatter" && studyHours && finalScore) {
+      const points = rows
+        .map((row) => ({
+          x: parseNumber(row[studyHours]),
+          y: parseNumber(row[finalScore]),
+        }))
+        .filter((point) => point.x !== null && point.y !== null);
+
+      return {
+        points,
+        label: finalScore,
+        xLabel: studyHours,
+      };
+    }
+
+    // Pie: number of students in each performance category.
+    if (key === "pie" && performance) {
+      const counts = new Map();
+
+      for (const row of rows) {
+        const value = String(row[performance] ?? "").trim();
+        if (!value) continue;
+
+        counts.set(value, (counts.get(value) || 0) + 1);
+      }
+
+      const data = [...counts.entries()].sort((a, b) => b[1] - a[1]);
+
+      return {
+        labels: data.map(([label]) => label),
+        values: data.map(([, count]) => count),
+        label: "Number of students",
+      };
+    }
+
+    // Bar: average final score for each performance category.
+    if (key === "bar" && performance && finalScore) {
+      const data = aggregate(rows, performance, finalScore, "average", {
+        sort: "label",
+        limit: 50,
+      });
+
+      return {
+        labels: data.map((item) => item.label),
+        values: data.map((item) => Math.round(item.value * 100) / 100),
+        label: `Average ${finalScore}`,
+      };
+    }
+
+    // Line: average final score across study-hour groups.
+    if (key === "line" && studyHours && finalScore) {
+      const groups = new Map();
+
+      for (const row of rows) {
+        const hours = parseNumber(row[studyHours]);
+        const score = parseNumber(row[finalScore]);
+
+        if (hours === null || score === null) continue;
+
+        // Group study hours into 5-hour intervals.
+        const start = Math.floor(hours / 5) * 5;
+        const label = `${start}-${start + 5} hours`;
+
+        const current = groups.get(start) || {
+          sum: 0,
+          count: 0,
+        };
+
+        current.sum += score;
+        current.count++;
+
+        groups.set(start, current);
+      }
+
+      const data = [...groups.entries()].sort((a, b) => a[0] - b[0]);
+
+      return {
+        labels: data.map(([, item]) => {
+          const start = item.count;
+          return start;
+        }).length
+          ? data.map(([start]) => `${start}-${start + 5} hours`)
+          : ["No data"],
+        values: data.map(
+          ([, item]) => Math.round((item.sum / item.count) * 100) / 100,
+        ),
+        label: `Average ${finalScore}`,
+      };
+    }
+  }
+
+  // Generic chart generation for other datasets.
+  const measure = analysis.amount || analysis.numeric?.[0];
 
   const dimension =
-    analysis.date || analysis.category || analysis.categorical[0];
+    analysis.date || analysis.category || analysis.categorical?.[0];
 
-  if (key === "scatter" && analysis.numeric.length >= 2) {
+  if (key === "scatter" && analysis.numeric?.length >= 2) {
     const xKey = analysis.numeric[0];
     const yKey = analysis.numeric[1];
 
@@ -279,22 +383,19 @@ export function chartData(rows, analysis, key) {
 
   const sort = key === "line" && analysis.date ? "none" : "value";
 
-  let data = aggregate(rows, dimension, measure, "sum", {
+  const data = aggregate(rows, dimension, measure, "sum", {
     sort,
     limit: 50,
   });
 
   if (key === "line" && analysis.date) {
-    data.sort((a, b) => {
-      const dateA = Date.parse(a.label);
-      const dateB = Date.parse(b.label);
-
-      if (Number.isFinite(dateA) && Number.isFinite(dateB)) {
-        return dateA - dateB;
-      }
-
-      return a.label.localeCompare(b.label);
-    });
+    return {
+      labels: data.map(([start]) => `${start}-${start + 5} hours`),
+      values: data.map(
+        ([, item]) => Math.round((item.sum / item.count) * 100) / 100,
+      ),
+      label: `Average ${measure}`,
+    };
   }
 
   if (!data.length) {
